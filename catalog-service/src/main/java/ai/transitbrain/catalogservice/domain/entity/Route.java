@@ -20,7 +20,7 @@ import lombok.Setter;
 public class Route {
 
     @Id
-    @Column(name = "route_id", length = 64, nullable = false)
+    @Column(name = "route_id", length = 64, nullable = false, updatable = false)
     private String routeId;
 
     @Column(name = "agency_id", length = 64, nullable = false)

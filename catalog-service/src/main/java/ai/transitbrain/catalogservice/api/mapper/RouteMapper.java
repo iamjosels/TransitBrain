@@ -17,17 +17,13 @@ import org.mapstruct.*;
 )
 public interface RouteMapper {
 
-    // Entity -> DTO
     RouteDto toDto(Route entity);
-
-    // DTO -> Entity
     Route toEntity(RouteDto dto);
 
-    // Actualización parcial (para PUT o PATCH)
+    // ⬇️ evita que MapStruct cambie el @Id
+    @Mapping(target = "routeId", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateFromDto(RouteDto dto, @MappingTarget Route entity);
-
-    /* ---------- Normalización de colores ---------- */
 
     @AfterMapping
     default void normalizeColors(@MappingTarget Route entity) {
@@ -35,13 +31,9 @@ public interface RouteMapper {
         entity.setTextColor(cleanHex(entity.getTextColor()));
     }
 
-    /**
-     * Limpia HEX: quita '#', recorta espacios, upper-case. Devuelve null si queda vacío.
-     */
     default String cleanHex(String s) {
         if (s == null) return null;
         String t = s.trim().replace("#", "");
-        if (t.isEmpty()) return null;
-        return t.toUpperCase();
+        return t.isEmpty() ? null : t.toUpperCase();
     }
 }

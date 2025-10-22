@@ -6,6 +6,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -29,6 +30,22 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
+    @ExceptionHandler(ResponseStatusException.class)
+    public ProblemDetail handleRse(ResponseStatusException ex) {
+        var pd = ProblemDetail.forStatus(ex.getStatusCode());
+        pd.setTitle("Request rejected");
+        pd.setDetail(ex.getReason());
+        return pd;
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
+        var pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        pd.setTitle("Invalid argument");
+        pd.setDetail(ex.getMessage());
+        return pd;
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(Exception ex) {
         var pd = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -37,3 +54,4 @@ public class GlobalExceptionHandler {
         return pd;
     }
 }
+

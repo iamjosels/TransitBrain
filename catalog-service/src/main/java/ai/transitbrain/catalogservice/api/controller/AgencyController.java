@@ -1,7 +1,8 @@
 package ai.transitbrain.catalogservice.api.controller;
 
-import ai.transitbrain.catalogservice.api.dto.AgencyDto;
 import ai.transitbrain.catalogservice.application.service.AgencyService;
+import ai.transitbrain.catalogservice.api.dto.*;
+import ai.transitbrain.catalogservice.api.mapper.PageMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -15,9 +16,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
-@Tag(name = "Agency")
+@Tag(name = "Agencies")
 @RestController
-@RequestMapping("/v1/agency")
+@RequestMapping("/v1/agencies")
 @RequiredArgsConstructor
 public class AgencyController {
 
@@ -25,8 +26,9 @@ public class AgencyController {
 
     @Operation(summary = "Listar agencias (paginado)")
     @GetMapping
-    public Page<AgencyDto> list(@ParameterObject Pageable pageable) {
-        return service.findAll(pageable);
+    public PageResponse<AgencyDto> list(@ParameterObject Pageable pageable) {
+        var page = service.findAll(pageable);
+        return PageMapper.map(page, a -> a); // ya es DTO
     }
 
     @Operation(summary = "Obtener agencia por ID")
@@ -40,7 +42,7 @@ public class AgencyController {
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AgencyDto> create(@RequestBody @Valid AgencyDto body) {
         var created = service.create(body);
-        return ResponseEntity.created(URI.create("/v1/agency/" + created.agencyId())).body(created);
+        return ResponseEntity.created(URI.create("/v1/agencies/" + created.agencyId())).body(created);
     }
 
     @Operation(summary = "Actualizar agencia por ID")
@@ -52,7 +54,9 @@ public class AgencyController {
     @Operation(summary = "Eliminar agencia por ID")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) {
-        service.delete(id);
+    public void delete(@PathVariable String id,
+                       @RequestParam(defaultValue = "false") boolean cascade) {
+        service.delete(id, cascade);
     }
 }
+

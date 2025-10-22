@@ -66,6 +66,24 @@
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring.boot.version}</version>
                 </plugin>
+
+                <plugin>
+                    <groupId>org.flywaydb</groupId>
+                    <artifactId>flyway-maven-plugin</artifactId>
+                    <version>11.7.2</version>
+                    <configuration>
+                        <url>jdbc:postgresql://localhost:5433/transitbrain</url>
+                        <user>${DB_USER}</user>
+                        <password>${DB_PASSWORD}</password>
+                        <locations>
+                            <location>classpath:db/migration</location>
+                        </locations>
+                        <!-- SOLO EN DEV: permitir clean -->
+                        <cleanDisabled>false</cleanDisabled>
+                    </configuration>
+                </plugin>
+
+
             </plugins>
         </pluginManagement>
     </build>

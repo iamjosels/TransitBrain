@@ -10,17 +10,20 @@ import java.util.List;
 public interface StopRepository extends JpaRepository<Stop, String> {
 
     @Query(value = """
-        select s.stop_id, s.name, s.lat, s.lon,
-               ST_DistanceSphere(s.geom, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)) as distance
-        from stop s
-        where ST_DWithin(
-                 s.geom,
-                 ST_SetSRID(ST_MakePoint(:lon, :lat), 4326),
-                 :radiusMeters
-              )
-        order by distance
-        limit :limit
-        """, nativeQuery = true)
+    select s.stop_id, s.name, s.lat, s.lon,
+           ST_Distance(
+             s.geom::geography,
+             ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::geography
+           ) as distance
+    from stop s
+    where ST_DWithin(
+             s.geom::geography,
+             ST_SetSRID(ST_MakePoint(:lon, :lat), 4326)::geography,
+             :radiusMeters
+          )
+    order by distance
+    limit :limit
+    """, nativeQuery = true)
     List<Object[]> findNear(
             @Param("lat") double lat,
             @Param("lon") double lon,

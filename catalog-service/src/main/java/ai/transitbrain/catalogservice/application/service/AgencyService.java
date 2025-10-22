@@ -4,6 +4,7 @@ import ai.transitbrain.catalogservice.api.dto.AgencyDto;
 import ai.transitbrain.catalogservice.api.mapper.AgencyMapper;
 import ai.transitbrain.catalogservice.domain.entity.Agency;
 import ai.transitbrain.catalogservice.domain.repository.AgencyRepository;
+import ai.transitbrain.catalogservice.domain.repository.RouteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +19,7 @@ public class AgencyService {
 
     private final AgencyRepository repository;
     private final AgencyMapper mapper;
+    private final RouteRepository routeRepository;
 
     @Transactional(readOnly = true)
     public Page<AgencyDto> findAll(Pageable pageable) {
@@ -50,10 +52,19 @@ public class AgencyService {
     }
 
     @Transactional
-    public void delete(String id) {
+    public void delete(String id, boolean cascade) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "agency not found");
         }
+
+        if (routeRepository.existsByAgencyId(id)) {
+            if (!cascade) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "agency has related routes; use ?cascade=true to delete all");
+            }
+            routeRepository.deleteByAgencyId(id);
+        }
+
         repository.deleteById(id);
     }
 }

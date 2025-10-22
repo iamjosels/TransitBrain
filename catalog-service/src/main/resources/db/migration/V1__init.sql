@@ -1,3 +1,4 @@
+-- V1__init.sql
 create table if not exists agency (
                                       agency_id varchar(64) primary key,
     name      varchar(255) not null
@@ -17,5 +18,9 @@ create table if not exists stop (
     lon     double precision not null
     );
 
--- B-tree por ahora (funciona), pero ver V2 para índice espacial real
+create index if not exists idx_route_agency on route(agency_id);
 create index if not exists idx_stop_geo on stop(lat, lon);
+
+-- SIN "IF NOT EXISTS" (Postgres no lo admite aquí)
+alter table stop add constraint chk_stop_lat check (lat between -90 and 90);
+alter table stop add constraint chk_stop_lon check (lon between -180 and 180);

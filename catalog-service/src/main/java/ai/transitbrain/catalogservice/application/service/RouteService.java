@@ -14,8 +14,10 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,16 +41,22 @@ public class RouteService {
     @CacheEvict(value = "routeStats", allEntries = true)
     public RouteDto update(String routeId, RouteDto dto) {
         Route entity = routeRepository.findById(routeId)
-                .orElseThrow(() -> new IllegalArgumentException("Route not found: " + routeId));
-        routeMapper.updateFromDto(dto, entity);
-        Route saved = routeRepository.save(entity);
-        return routeMapper.toDto(saved);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "route not found"));
+        routeMapper.updateFromDto(dto, entity); // ⬅️ ya no cambia el id
+        return routeMapper.toDto(routeRepository.save(entity));
     }
 
     @Transactional
     @CacheEvict(value = "routeStats", allEntries = true)
     public void delete(String routeId) {
         routeRepository.deleteById(routeId);
+    }
+
+    @Transactional(readOnly = true)
+    public RouteDto findById(String routeId) {
+        Route entity = routeRepository.findById(routeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "route not found"));
+        return routeMapper.toDto(entity);
     }
 
     @Transactional(readOnly = true)
@@ -66,14 +74,21 @@ public class RouteService {
 
         Map<String, Long> byAgency = new LinkedHashMap<>();
         for (AgencyRouteCount row : routeRepository.countByAgency()) {
-            byAgency.put(row.getAgencyId(), row.getCnt());
+
+            if (row.getAgencyId() != null) {
+                byAgency.put(row.getAgencyId(), row.getCnt());
+            }
         }
 
         Map<Integer, Long> byType = new LinkedHashMap<>();
         for (RouteTypeCount row : routeRepository.countByType()) {
-            byType.put(row.getType(), row.getCnt());
+            Integer t = row.getType();
+            if (t != null) {
+                byType.put(t, row.getCnt());
+            }
         }
 
         return new RouteStatsDto(total, byAgency, byType);
     }
+
 }

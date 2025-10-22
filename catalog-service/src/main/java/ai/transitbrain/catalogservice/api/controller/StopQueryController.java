@@ -1,6 +1,8 @@
 package ai.transitbrain.catalogservice.api.controller;
 
 import ai.transitbrain.catalogservice.api.dto.StopDto;
+import ai.transitbrain.catalogservice.api.dto.PageResponse;
+import ai.transitbrain.catalogservice.api.mapper.PageMapper;
 import ai.transitbrain.catalogservice.application.service.StopQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,8 +24,9 @@ public class StopQueryController {
 
     @Operation(summary = "Listar paraderos (paginado)")
     @GetMapping
-    public Page<StopDto> list(@ParameterObject Pageable pageable) {
-        return service.list(pageable);
+    public PageResponse<StopDto> list(@ParameterObject Pageable pageable) {
+        var page = service.list(pageable);
+        return PageMapper.map(page, s -> s);
     }
 
     @Operation(summary = "Buscar paraderos por nombre (unaccent, case-insensitive)")

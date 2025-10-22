@@ -32,6 +32,11 @@ public class RouteController {
         return PageMapper.map(page, routeMapper::toDto);
     }
 
+    @GetMapping("/{routeId}")
+    public RouteDto get(@PathVariable String routeId) {
+        return routeService.findById(routeId);
+    }
+
     @PostMapping
     public ResponseEntity<RouteDto> create(@Valid @RequestBody RouteDto dto) {
         var created = routeService.create(dto);
